@@ -1,5 +1,4 @@
 import asyncio
-import uuid
 
 from app.core.exceptions import (
     EmailAlreadyRegisteredError,
@@ -61,7 +60,7 @@ class AuthService:
     async def refresh_tokens(self, refresh_token: str) -> TokenPair:
         payload = self._token_provider.decode(refresh_token, TokenType.REFRESH)
         try:
-            user_id = uuid.UUID(payload.subject)
+            user_id = int(payload.subject)
         except ValueError as exc:
             raise InvalidTokenError() from exc
 
@@ -82,6 +81,6 @@ class AuthService:
     def _issue_token_pair(self, user: User) -> TokenPair:
         subject = str(user.id)
         return TokenPair(
-            access_token=self._token_provider.create_access_token(subject)
-            # refresh_token=self._token_provider.create_refresh_token(subject),
+            access_token=self._token_provider.create_access_token(subject),
+            refresh_token=self._token_provider.create_refresh_token(subject),
         )

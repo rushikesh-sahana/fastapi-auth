@@ -5,7 +5,6 @@ os.environ.setdefault("POSTGRES_PASSWORD", "test")
 os.environ.setdefault("POSTGRES_DB", "test")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-test-secret-key-1234")
 
-import uuid  # noqa: E402
 from collections.abc import AsyncIterator  # noqa: E402
 from datetime import datetime, timezone  # noqa: E402
 
@@ -22,10 +21,13 @@ from app.repositories.user_repository import UserRepository  # noqa: E402
 class InMemoryUserRepository(UserRepository):
     """Test double proving the service layer is decoupled from PostgreSQL."""
 
-    def __init__(self) -> None:
-        self._users: dict[uuid.UUID, User] = {}
+    async def find_user_by(self, user_id: int) -> User | None:
+        return await self.get_by_id(user_id)
 
-    async def get_by_id(self, user_id: uuid.UUID) -> User | None:
+    def __init__(self) -> None:
+        self._users: dict[int, User] = {}
+
+    async def get_by_id(self, user_id: int) -> User | None:
         return self._users.get(user_id)
 
     async def get_by_email(self, email: str) -> User | None:
@@ -34,7 +36,7 @@ class InMemoryUserRepository(UserRepository):
     async def create(self, user: User) -> User:
         if await self.get_by_email(user.email):
             raise EmailAlreadyRegisteredError()
-        user.id = user.id or uuid.uuid4()
+        user.id = user.id or len(self._users) + 1
         user.is_active = True if user.is_active is None else user.is_active
         user.created_at = datetime.now(timezone.utc)
         self._users[user.id] = user

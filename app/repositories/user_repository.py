@@ -1,4 +1,3 @@
-import uuid
 from abc import ABC, abstractmethod
 
 from sqlalchemy import select
@@ -13,7 +12,7 @@ class UserRepository(ABC):
     """Abstraction the service layer depends on (Dependency Inversion)."""
 
     @abstractmethod
-    async def get_by_id(self, user_id: uuid.UUID) -> User | None: ...
+    async def get_by_id(self, user_id: int) -> User | None: ...
 
     @abstractmethod
     async def get_by_email(self, email: str) -> User | None: ...
@@ -34,7 +33,7 @@ class SqlAlchemyUserRepository(UserRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def get_by_id(self, user_id: uuid.UUID) -> User | None:
+    async def get_by_id(self, user_id: int) -> User | None:
         return await self._session.get(User, user_id)
 
     async def get_by_email(self, email: str) -> User | None:

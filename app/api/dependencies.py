@@ -1,4 +1,3 @@
-import uuid
 from datetime import timedelta
 from functools import lru_cache
 from typing import Annotated
@@ -83,7 +82,7 @@ async def get_current_user(
 
     payload = token_provider.decode(credentials.credentials, TokenType.ACCESS)
     try:
-        user_id = uuid.UUID(payload.subject)
+        user_id = int(payload.subject)
     except ValueError as exc:
         raise InvalidTokenError() from exc
 

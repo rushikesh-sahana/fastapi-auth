@@ -21,8 +21,16 @@ class UserRepository(ABC):
     @abstractmethod
     async def create(self, user: User) -> User: ...
 
+    @abstractmethod
+    async def find_user_by(self, user_id: int) -> User | None: ...
+
 
 class SqlAlchemyUserRepository(UserRepository):
+
+    async def find_user_by(self, user_id: int) -> User | None:
+        result = await self._session.execute(select(User).where(User.id == user_id))
+        return result.scalar_one_or_none()
+
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 

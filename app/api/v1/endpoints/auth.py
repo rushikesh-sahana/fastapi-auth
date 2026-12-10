@@ -21,3 +21,9 @@ async def login(payload: UserLogin, auth_service: AuthServiceDep) -> TokenPair:
 @router.post("/refresh", response_model=TokenPair)
 async def refresh_tokens(payload: RefreshTokenRequest, auth_service: AuthServiceDep) -> TokenPair:
     return await auth_service.refresh_tokens(payload.refresh_token)
+
+
+@router.post("/users/{user_id}", response_model=UserRead)
+async def user_by(user_id:int, auth_service: AuthServiceDep) -> UserRead:
+    user = await auth_service.find_user_by_id(user_id)
+    return UserRead.model_validate(user)

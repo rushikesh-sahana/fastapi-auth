@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "FastAPI Auth Service"
     API_V1_PREFIX: str = "/api"
     ENVIRONMENT: str = "development"
-    DEBUG: bool = False
+    DEBUG: bool = True
     CORS_ORIGINS: list[str] = Field(default_factory=list)
 
     # Database

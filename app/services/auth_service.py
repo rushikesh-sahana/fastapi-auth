@@ -6,6 +6,7 @@ from app.core.exceptions import (
     InactiveUserError,
     InvalidCredentialsError,
     InvalidTokenError,
+    UserNotFoundError,
 )
 from app.core.security import PasswordHasher, TokenProvider, TokenType
 from app.models.user import User
@@ -71,6 +72,12 @@ class AuthService:
             raise InactiveUserError()
 
         return self._issue_token_pair(user)
+
+    async def find_user_by_id(self, user_id: int) -> User:
+        user = await self._user_repository.find_user_by(user_id)
+        if user is None:
+            raise UserNotFoundError()
+        return user
 
     def _issue_token_pair(self, user: User) -> TokenPair:
         subject = str(user.id)

@@ -41,6 +41,61 @@ alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
+## Check API process memory
+
+With the app running locally, show memory for its Gunicorn/Uvicorn processes:
+
+```bash
+./scripts/memory.sh
+```
+
+`RSS_KB` is resident RAM and `VSZ_KB` is virtual memory, both in KB. To inspect
+a specific process, pass its PID: `./scripts/memory.sh <PID>`. For the Docker
+container, use `docker stats <container>` (or `docker compose stats api`).
+
+The `/api/v1/leaks/leak` demo deliberately retains a bounded batch of objects,
+saves a `tracemalloc` `.snapshot` after each request, and returns the top live
+object types reported by `objgraph`. For example:
+
+```bash
+curl 'http://localhost:8000/api/v1/leaks/leak?count=20000'
+```
+
+Call it repeatedly to grow the retained objects and compare the returned
+snapshot paths. The `count` parameter is limited to 100,000 per request. To
+also save a snapshot when a worker's RSS reaches a threshold, set these
+environment variables before starting the app:
+
+```bash
+MEMORY_DUMP_THRESHOLD_MB=500
+MEMORY_DUMP_INTERVAL_SECONDS=30
+MEMORY_DUMP_DIR=memory_dumps
+```
+
+The RSS monitor is disabled by default. When enabled, each worker saves one
+`.snapshot` file under the project directory's `memory_dumps/` folder after
+crossing the threshold. Analyze a snapshot
+with Python's `tracemalloc.Snapshot.load()`; it records traced allocation sites,
+not the contents of every object. Tracing starts when the app starts, so earlier
+allocations are not included.
+
+To inspect live Python object counts with `objgraph`, call:
+
+```bash
+curl 'http://localhost:8000/api/v1/leaks/objects?limit=20'
+```
+
+This reports the most common object types and their counts; it does not report
+bytes per type. After creating leak-demo objects, generate a reference graph for
+one retained `Employee`:
+
+```bash
+curl 'http://localhost:8000/api/v1/leaks/backrefs'
+```
+
+The response gives the path to a `.dot` graph in `memory_dumps/`. Render it with
+Graphviz, for example `dot -Tpng memory_dumps/<graph>.dot -o backrefs.png`.
+
 ## Endpoints
 
 | Method | Path                    | Description                  |
@@ -78,5 +133,12 @@ alembic upgrade head
 
 - Use a strong `JWT_SECRET_KEY` from a secret manager; never commit `.env`.
 - Run behind HTTPS (reverse proxy / load balancer) and set `CORS_ORIGINS` explicitly.
-- Add rate limiting on `/auth/login` (e.g. at the proxy or with `slowapi`).
+- API requests use global middleware and a per-process token bucket: 5 requests
+  per minute per IP when no valid access token is present, or per user ID when
+  one is present. Configure it with `RATE_LIMIT_*` environment variables. The
+  in-memory limiter is bounded and expires idle buckets; run one worker per
+  instance or move the bucket store to Redis with an atomic operation before
+  using multiple workers/instances. Set `RATE_LIMIT_TRUSTED_PROXIES` to trusted
+  proxy IPs/CIDRs before relying on `X-Forwarded-For`; otherwise the socket peer
+  address is used.
 - For refresh-token revocation/rotation, persist `jti` in Postgres or Redis.

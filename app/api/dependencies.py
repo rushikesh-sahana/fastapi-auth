@@ -18,9 +18,16 @@ from app.core.security import (
 from app.db.session import get_db_session
 from app.models.user import User
 from app.repositories.book_repository import BookRepository, SqlAlchemyBookRepository
+from app.repositories.article_repository import ArticleRepository, SqlAlchemyArticleRepository
+from app.repositories.post_like_repository import (
+    PostLikeRepository,
+    SqlAlchemyPostLikeRepository,
+)
 from app.repositories.post_repository import SqlAlchemyPostRepository, PostRepository
 from app.repositories.user_repository import SqlAlchemyUserRepository, UserRepository
 from app.services.auth_service import AuthService
+from app.services.article_service import ArticleService
+from app.services.post_like_service import PostLikeService
 from app.services.post_service import PostService
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -58,10 +65,37 @@ def get_post_repository(
     return SqlAlchemyPostRepository(session)
 
 
+def get_article_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ArticleRepository:
+    return SqlAlchemyArticleRepository(session)
+
+
+def get_post_like_repository(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> PostLikeRepository:
+    return SqlAlchemyPostLikeRepository(session)
+
+
 def get_post_service(
         post_repository:Annotated[PostRepository,Depends(get_post_repository)]
 )-> PostService:
     return PostService(post_repository)
+
+
+def get_article_service(
+    article_repository: Annotated[ArticleRepository, Depends(get_article_repository)],
+) -> ArticleService:
+    return ArticleService(article_repository)
+
+
+def get_post_like_service(
+    post_like_repository: Annotated[
+        PostLikeRepository,
+        Depends(get_post_like_repository),
+    ],
+) -> PostLikeService:
+    return PostLikeService(post_like_repository)
 
 
 def get_auth_service(
@@ -97,3 +131,5 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 PostServiceDep = Annotated[PostService, Depends(get_post_service)]
+ArticleServiceDep = Annotated[ArticleService, Depends(get_article_service)]
+PostLikeServiceDep = Annotated[PostLikeService, Depends(get_post_like_service)]

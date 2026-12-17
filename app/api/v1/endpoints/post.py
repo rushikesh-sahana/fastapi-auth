@@ -1,31 +1,28 @@
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter
 
-from app.api.dependencies import   PostServiceDep
+from app.api.dependencies import CurrentUser, PostLikeServiceDep, PostServiceDep
+from app.schemas.post_like import PostLikeResponse
 from app.schemas.post_response import PostResponse
 
 router = APIRouter(prefix="/posts", tags=["posts"])
-
-
-# @router.post("", response_model=PostRead, status_code=status.HTTP_201_CREATED)
-# async def create_post(data: PostCreate, service: PostServiceDep):
-#     return await service.create_post(data)
-
-
-
-
 @router.get("/{author_id}", response_model=list[PostResponse])
-async def list_posts_by(author_id: int,post_service: PostServiceDep)-> list[PostResponse]:
+async def list_posts_by(author_id: int, post_service: PostServiceDep) -> list[PostResponse]:
     return await post_service.fetch_post_by_(author_id)
 
 
+@router.put("/{post_id}/like", response_model=PostLikeResponse)
+async def like_post(
+    post_id: int,
+    current_user: CurrentUser,
+    post_like_service: PostLikeServiceDep,
+) -> PostLikeResponse:
+    return await post_like_service.like_post(post_id, current_user.id)
 
 
-
-# @router.get("/{post_id}", response_model=PostRead)
-# async def get_post(post_id: int, service: PostServiceDep):
-#     return await service.get_post(post_id)
-#
-#
-# @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
-# async def delete_post(post_id: int, service: PostServiceDep):
-#     await service.delete_post(post_id)
+@router.delete("/{post_id}/like", response_model=PostLikeResponse)
+async def unlike_post(
+    post_id: int,
+    current_user: CurrentUser,
+    post_like_service: PostLikeServiceDep,
+) -> PostLikeResponse:
+    return await post_like_service.unlike_post(post_id, current_user.id)

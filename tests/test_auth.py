@@ -5,16 +5,21 @@ REGISTER_URL = "/api/v1/auth/register"
 LOGIN_URL = "/api/v1/auth/login"
 REFRESH_URL = "/api/v1/auth/refresh"
 ME_URL = "/api/v1/users/me"
+USER_FIND_URL = "/api/v1/auth/users"
 
 VALID_USER = {"email": "John@Example.com", "full_name": "John Doe", "password": "StrongPass1"}
 
 
 async def _register_and_login(client: AsyncClient) -> dict:
-    await client.post(REGISTER_URL, json=VALID_USER)
+    registration = await client.post(REGISTER_URL, json=VALID_USER)
     response = await client.post(
         LOGIN_URL, json={"email": VALID_USER["email"], "password": VALID_USER["password"]}
     )
-    return response.json()
+    return {
+        **response.json(),
+        "user_id": registration.json()["id"],
+        "email": registration.json()["email"],
+    }
 
 
 @pytest.mark.asyncio
@@ -94,3 +99,22 @@ async def test_access_token_cannot_be_used_to_refresh(client: AsyncClient) -> No
     tokens = await _register_and_login(client)
     response = await client.post(REFRESH_URL, json={"refresh_token": tokens["access_token"]})
     assert response.status_code == 401
+
+@pytest.mark.asyncio
+async def test_find_user_by_id_success(client: AsyncClient) -> None:
+
+    tokens = await _register_and_login(client)
+
+    response = await client.post(
+        f"{USER_FIND_URL}/{tokens['user_id']}",
+        headers={
+            "Authorization": f"Bearer {tokens['access_token']}"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["id"] == tokens["user_id"]
+    assert data["email"] == tokens["email"]

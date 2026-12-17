@@ -24,6 +24,21 @@ class UserNotFoundError(AppException):
     detail = "User not found"
 
 
+class PostNotFoundError(AppException):
+    status_code = status.HTTP_404_NOT_FOUND
+    detail = "Post not found"
+
+
+class ArticleNotFoundError(AppException):
+    status_code = status.HTTP_404_NOT_FOUND
+    detail = "Article not found"
+
+
+class ArticleVersionConflictError(AppException):
+    status_code = status.HTTP_409_CONFLICT
+    detail = "Article was changed by another request; reload it and retry"
+
+
 class InvalidCredentialsError(AppException):
     status_code = status.HTTP_401_UNAUTHORIZED
     detail = "Incorrect email or password"

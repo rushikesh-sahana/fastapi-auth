@@ -17,6 +17,23 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     CORS_ORIGINS: list[str] = Field(default_factory=list)
 
+    # Per-process token bucket limits. Run one worker per server process; use a
+    # shared atomic store (for example Redis) when running multiple workers.
+    RATE_LIMIT_CAPACITY: int = Field(default=5, ge=1)
+    RATE_LIMIT_REFILL_TOKENS: int = Field(default=5, ge=1)
+    RATE_LIMIT_REFILL_PERIOD_SECONDS: int = Field(default=60, ge=1)
+    RATE_LIMIT_BUCKET_IDLE_TTL_SECONDS: int = Field(default=3600, ge=60)
+    RATE_LIMIT_MAX_BUCKETS: int = Field(default=100_000, ge=1)
+    RATE_LIMIT_CLEANUP_INTERVAL: int = Field(default=100, ge=1)
+    RATE_LIMIT_CLEANUP_BATCH_SIZE: int = Field(default=256, ge=1)
+    RATE_LIMIT_TRUSTED_PROXIES: list[str] = Field(default_factory=list)
+
+    # Disabled by default. When enabled, save one tracemalloc snapshot per worker
+    # after its resident memory reaches this threshold.
+    MEMORY_DUMP_THRESHOLD_MB: int = 500
+    MEMORY_DUMP_INTERVAL_SECONDS: int = 30
+    MEMORY_DUMP_DIR: str = "memory_dumps"
+
     # Database
     POSTGRES_USER: str = "postgres"
     POSTGRES_PASSWORD:str =  "root"

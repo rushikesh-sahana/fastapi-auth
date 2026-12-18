@@ -5,6 +5,7 @@ import math
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
+from typing import Protocol
 
 
 @dataclass(slots=True)
@@ -22,7 +23,21 @@ class RateLimitResult:
     retry_after: int
 
 
-class TokenBucketRateLimiter:
+class RateLimiterUnavailableError(Exception):
+    """Raised when the selected shared rate-limit store is unavailable."""
+
+
+class RateLimiter(Protocol):
+    """Backend contract used by API middleware."""
+
+    async def consume(self, key: str) -> RateLimitResult: ...
+
+    async def check_health(self) -> None: ...
+
+    async def close(self) -> None: ...
+
+
+class InMemoryTokenBucketRateLimiter:
     """Concurrency-safe token buckets with bounded bucket and cleanup state."""
 
     def __init__(
@@ -110,6 +125,12 @@ class TokenBucketRateLimiter:
                 0,
                 max(1, math.ceil(wait_seconds)),
             )
+
+    async def check_health(self) -> None:
+        """The in-memory backend is ready as soon as it is constructed."""
+
+    async def close(self) -> None:
+        """The in-memory backend owns no external resources."""
 
     def _remove_expired(self, now: float, batch_size: int) -> None:
         """Remove expired LRU entries, inspecting at most ``batch_size``."""

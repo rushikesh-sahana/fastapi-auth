@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse, Response
 
 from app.api.dependencies import get_token_provider
 from app.core.exceptions import InvalidTokenError
+from app.core.rate_limiter import RateLimiterUnavailableError
 from app.core.security import TokenType
 
 
@@ -76,7 +77,16 @@ async def rate_limit_middleware(request: Request, call_next: Callable) -> Respon
         return await call_next(request)
 
     key = _request_bucket_key(request)
-    result = await request.app.state.rate_limiter.consume(key)
+    try:
+        result = await request.app.state.rate_limiter.consume(key)
+    except RateLimiterUnavailableError:
+        if request.app.state.rate_limit_failure_mode == "open":
+            return await call_next(request)
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Rate limiting service unavailable"},
+            headers={"Retry-After": "1"},
+        )
     headers = {
         "X-RateLimit-Limit": str(result.limit),
         "X-RateLimit-Remaining": str(result.remaining),

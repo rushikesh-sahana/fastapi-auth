@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 from urllib.parse import quote_plus
 
 from pydantic import Field, computed_field
@@ -17,8 +18,8 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     CORS_ORIGINS: list[str] = Field(default_factory=list)
 
-    # Per-process token bucket limits. Run one worker per server process; use a
-    # shared atomic store (for example Redis) when running multiple workers.
+    # Token bucket settings shared by the in-memory and Redis backends.
+    RATE_LIMIT_BACKEND: Literal["memory", "redis"] = "memory"
     RATE_LIMIT_CAPACITY: int = Field(default=5, ge=1)
     RATE_LIMIT_REFILL_TOKENS: int = Field(default=5, ge=1)
     RATE_LIMIT_REFILL_PERIOD_SECONDS: int = Field(default=60, ge=1)
@@ -27,6 +28,11 @@ class Settings(BaseSettings):
     RATE_LIMIT_CLEANUP_INTERVAL: int = Field(default=100, ge=1)
     RATE_LIMIT_CLEANUP_BATCH_SIZE: int = Field(default=256, ge=1)
     RATE_LIMIT_TRUSTED_PROXIES: list[str] = Field(default_factory=list)
+    RATE_LIMIT_REDIS_URL: str | None = None
+    RATE_LIMIT_REDIS_KEY_PREFIX: str = "fastapi-auth:rate-limit"
+    RATE_LIMIT_REDIS_MAX_CONNECTIONS: int = Field(default=100, ge=1)
+    RATE_LIMIT_REDIS_TIMEOUT_SECONDS: float = Field(default=1.0, gt=0, le=30)
+    RATE_LIMIT_REDIS_FAILURE_MODE: Literal["open", "closed"] = "closed"
 
     # Disabled by default. When enabled, save one tracemalloc snapshot per worker
     # after its resident memory reaches this threshold.

@@ -141,4 +141,13 @@ alembic upgrade head
   using multiple workers/instances. Set `RATE_LIMIT_TRUSTED_PROXIES` to trusted
   proxy IPs/CIDRs before relying on `X-Forwarded-For`; otherwise the socket peer
   address is used.
+- Select the limiter backend with `RATE_LIMIT_BACKEND=memory` (default) or
+  `RATE_LIMIT_BACKEND=redis`. For Redis, set `RATE_LIMIT_REDIS_URL`, for example
+  `redis://localhost:6379/0`. The Redis backend uses one atomic Lua operation
+  for refill/check/consume and sets a TTL on bucket keys. It checks Redis during
+  startup and defaults to fail closed (`503`) during Redis outages; set
+  `RATE_LIMIT_REDIS_FAILURE_MODE=open` only if allowing requests during an
+  outage is the intended availability policy. Configure Redis authentication,
+  TLS, and network access. Prefer a dedicated Redis deployment with a memory
+  limit and `noeviction` policy; key eviction can reset a client's bucket.
 - For refresh-token revocation/rotation, persist `jti` in Postgres or Redis.

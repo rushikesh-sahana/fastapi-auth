@@ -95,7 +95,7 @@ class RedisTokenBucketRateLimiter:
         redis_key = f"{self._key_prefix}:{{{key_digest}}}"
         try:
             allowed, remaining, retry_after = await self._consume_script(
-                # keys=[redis_key],
+                keys=[redis_key],
                 args=[
                     self.capacity,
                     self._refill_per_second,

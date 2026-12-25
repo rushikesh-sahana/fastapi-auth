@@ -1,0 +1,140 @@
+
+plan
+
+Input : take the input from the client and end user
+
+get the Requirment and create the Brd (Business Requirements Document)
+
+brd example LIKE Users can book tickets online.
+
+Based on BRD create the PRD IT IS THE dEPP DIVE OF brd
+
+EXAMPLE LIKE
+
+Login	The user must log in before booking.
+
+A
+Area	Requirement
+Login	The user must log in before booking.
+City	The user selects a city and sees only that city's shows or events.
+Seat selection	The user can see available and booked seats.
+Two users, same seat	The first user to select it gets a 5-minute hold. The second user sees "Seat not available".
+Payment fails	The seat stays held until the 5 minutes end, so the user can try again.
+Time over	If payment is not done in 5 minutes, the seat becomes free.
+Confirmation	After payment, the user gets the ticket by email and SMS.
+
+
+ASSIRTION :
+
+tAKE THE APPROVEL FROM THE end usee, CLIENT BASED ON prd
+
+
+
+design
+
+Input
+Approved PRD (main input) and BRD
+Company technology standards
+Existing system, if there is one
+
+Activities
+
+Activity	Ticket booking example
+HLD: main parts of the system	Mobile app, login service, booking service, payment gateway, database
+Database design	Tables: User, City, Show, Seat, Booking, Payment
+API design	POST /login, GET /shows?city=Ahmedabad, POST /seats/hold, POST /payments
+LLD: detailed logic	Lock the seat for 5 minutes so two users cannot book it
+UI design	Login, city selection, seat map and payment screens
+Security design	Passwords stored hashed, card data handled by the payment gateway
+Task list	"Create seat table", "Build seat hold API"
+
+OUTPUT
+HLD, LLD, database design, API spec, UI screens, task list
+
+ASSERTION
+[ ] Every PRD requirement is covered in the design.
+[ ] The database tables and APIs are defined.
+[ ] The design says what happens in failure cases: same seat, payment failure, time over.
+[ ] Security and performance needs are addressed (for example, 1,000 users booking at once).
+[ ] Each task is small, clear and testable.
+[ ] The architect or tech lead has approved it.
+
+
+BUILD
+
+iNPUT : GET THE ONE FUNCTALLITY FROM THE PRD
+
+ACTIVITY
+
+CREATE THE SPEC.MD EXAMPLE
+login-spec.md
+city-selection-spec.md
+seat-booking-spec.md
+payment-spec.md
+PRoblem statment
+Functional Requirment
+Apicontract
+ACCEPTANCE CRIteria
+
+BASED ON THE SPEC.MD CRATE The
+TEechnical paln.md
+create the task list based on spec.md
+
+implement the one by one task and
+this are the assertion
+review it my mannyaly and unit test and interghation test
+
+
+Flow: BRD → PRD → Spec → Technical plan → Tasks → Code
+
+
+Test phase
+
+Test checks that the code does what the PRD and spec say.
+
+Input: built code, PRD and spec (acceptance criteria), design document
+
+Activities: AI writes and runs the tests, and QA reviews them.
+
+Test type	Ticket booking example
+Integration	Booking service and payment gateway work together
+End-to-end	Login → select city → select seat → pay → get ticket
+Edge case	Two users select seat A1 at the same time
+Failure case	Payment fails or the 5 minutes end
+Performance	1,000 users book at once
+Security	A user cannot book without login or see another user's ticket
+Regression	Old features still work
+UAT (User Acceptance Testing)	Client tries it and confirms it meets the need
+
+Test is complete when:
+
+[ ] Every acceptance criterion has a passing test.
+[ ] No critical or high-severity bugs are open.
+[ ] Performance and security results are within the agreed limits.
+[ ] Regression tests pass.
+[ ] QA has signed off and the client has accepted UAT.
+
+
+Deploy phase
+
+Input: tested build, test summary report, release plan, rollback plan
+
+Activities: an automated pipeline does the work, AI watches for problems, and a human approves the release.
+
+
+Maintain phase
+
+Input: logs, monitoring alerts, user complaints, client change requests, security notices
+
+Activities: AI reads logs, finds likely causes and drafts fixes. Humans set priority and approve.
+
+Type of work	Ticket booking example
+Bug fix	Money is deducted but no ticket is generated
+Performance	The app is slow during a big movie release
+Security update	Update a library that has a security weakness
+Enhancement	Client asks to add ticket cancellation
+Support	User did not receive the confirmation SMS
+
+Flow for a problem: alert → find root cause → update spec if needed → fix → test → deploy → monitor
+
+

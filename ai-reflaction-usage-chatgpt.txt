@@ -1,0 +1,12 @@
+How I Use ChatGPT in Development
+
+Error analysis: I share the error stack trace or a screenshot to identify the cause of an error and how to fix it.
+Complex queries: I provide the DDL (CREATE TABLE) statements of multiple tables so it can write queries for complex requirements.
+Complex algorithms: For logic involving recursion, such as building a menu tree structure, I ask it to write the algorithm along with test cases.
+Large tables and entity classes: When a table has many columns (for example, 100), I ask it to generate the table script and the corresponding entity classes.
+New feature implementation:
+I provide a requirement.md file containing the problem statement, solution, actors, functional requirements and acceptance criteria.
+I ask for an implementation plan.
+After reviewing the plan, I ask it to divide the requirement into smaller chunks.
+I then focus on and review one chunk at a time.
+Diagrams for learning: I ask for diagrams to understand existing code, learn a new framework or grasp a new concept.

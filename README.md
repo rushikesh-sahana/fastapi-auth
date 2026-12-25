@@ -63,10 +63,10 @@ The isolated rate-limit test stack serves HTTPS through Nginx with a locally tru
    docker compose -f docker-compose.ratelimit-test.yml up --build -d
    ```
 
-5. Open `https://fastapi-auth.localhost:8443/health`. The local certificate should be trusted after step 2. HTTP remains available at `http://localhost:8080` for the existing checks. To run the load-balancer and rate-limit script through HTTPS:
+5. Open `https://fastapi-auth.localhost:8443/health`. The local certificate should be trusted after step 2. Requests to `http://localhost:8080` redirect to HTTPS. To run the load-balancer and rate-limit script through HTTPS:
 
    ```bash
-   BASE_URL=https://fastapi-auth.localhost:8443 ./scripts/test_rate_limit_lb.sh
+   ./scripts/test_rate_limit_lb.sh
    ```
 
 6. Check certificate dates with `openssl x509 -in .local-certs/fastapi-auth-local.pem -noout -dates`; `notAfter` is the expiry time. The mkcert root CA private key lives in mkcert's user data directory and must not be copied into the project or shared. See [the local HTTPS plan](docs/mkcert-plan.md) and [HTTPS task list](docs/https-tasks.md) for more detail. [mkcert documentation](https://github.com/FiloSottile/mkcert)

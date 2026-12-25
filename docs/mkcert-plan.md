@@ -76,7 +76,7 @@ mkcert creates a local development CA and certificates trusted by the developer 
 3. Keep Redis, Postgres, and the API instances on the private Compose network. Do not publish their service ports as part of the HTTPS change.
 4. Build an Nginx server block that listens on port 443 with TLS 1.2 and TLS 1.3, reads the mounted certificate and key paths, and proxies to the existing API upstream.
 5. Keep the ACME/Let’s Encrypt configuration out of this local stack. mkcert is the local certificate issuer for this plan.
-6. Optionally redirect HTTP requests to HTTPS. Because the host HTTPS port is `8443`, the redirect must include `:8443`; otherwise keep HTTP available for the existing load-balancer checks.
+6. Redirect HTTP requests to HTTPS with the host HTTPS port `8443` in the redirect URL. Configure the load-balancer check script to send requests directly to the HTTPS base URL.
 
 **Done when:** `docker compose config` accepts the service, Nginx mounts both files, and only Nginx publishes the HTTPS port.
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 COMPOSE_FILE="docker-compose.ratelimit-test.yml"
-BASE_URL="${BASE_URL:-http://localhost:8080}"
+BASE_URL="${BASE_URL:-https://fastapi-auth.localhost:8443}"
 RATE_LIMIT_PREFIX=""
 RUN_ID="$(date +%s)-$$"
 TMP_HEADERS="$(mktemp)"

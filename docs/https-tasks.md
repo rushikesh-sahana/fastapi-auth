@@ -54,7 +54,7 @@ These tasks implement the local HTTPS plan in `docs/mkcert-plan.md` for `docker-
 - Configure Nginx to listen for HTTPS on container port 443 and proxy requests to the API instances.
 - Publish host port 8443 for HTTPS while preserving host port 8080 for HTTP checks.
 - Keep API, Redis, and Postgres ports private except for the existing local diagnostic API ports.
-- Optionally redirect HTTP to HTTPS using the correct host HTTPS port, or preserve HTTP for the load-balancer script.
+- Redirect HTTP requests to HTTPS using host port 8443; the load-balancer script should target HTTPS directly.
 
 **Done when**
 
